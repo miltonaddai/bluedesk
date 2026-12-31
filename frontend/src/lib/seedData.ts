@@ -67,12 +67,12 @@ export interface Ticket {
 export const ME = "a1";
 
 export const agents: Agent[] = [
-  { id: "a1", name: "Maya Fake Chen", email: "maya@acmestore.com", role: "Admin", initials: "MC", color: "#2563eb", online: true, team: "Support" },
-  { id: "a2", name: "Daniel Fake Okafor", email: "daniel@acmestore.com", role: "Supervisor", initials: "DO", color: "#0f766e", online: true, team: "Support" },
-  { id: "a3", name: "Priya Fake Nair", email: "priya@acmestore.com", role: "Agent", initials: "PN", color: "#b45309", online: true, team: "Billing" },
-  { id: "a4", name: "Lucas Fake Meyer", email: "lucas@acmestore.com", role: "Agent", initials: "LM", color: "#0369a1", online: false, team: "Support" },
-  { id: "a5", name: "Sofia Fake Alvarez", email: "sofia@acmestore.com", role: "Agent", initials: "SA", color: "#be123c", online: true, team: "Social" },
-  { id: "a6", name: "James Fake Whitfield", email: "james@acmestore.com", role: "Agent", initials: "JW", color: "#475569", online: false, team: "Billing" },
+  { id: "a1", name: "Maya Fake Chen", email: "maya@samplestore.example", role: "Admin", initials: "MC", color: "#2563eb", online: true, team: "Support" },
+  { id: "a2", name: "Daniel Fake Okafor", email: "daniel@samplestore.example", role: "Supervisor", initials: "DO", color: "#0f766e", online: true, team: "Support" },
+  { id: "a3", name: "Priya Fake Nair", email: "priya@samplestore.example", role: "Agent", initials: "PN", color: "#b45309", online: true, team: "Billing" },
+  { id: "a4", name: "Lucas Fake Meyer", email: "lucas@samplestore.example", role: "Agent", initials: "LM", color: "#0369a1", online: false, team: "Support" },
+  { id: "a5", name: "Sofia Fake Alvarez", email: "sofia@samplestore.example", role: "Agent", initials: "SA", color: "#be123c", online: true, team: "Social" },
+  { id: "a6", name: "James Fake Whitfield", email: "james@samplestore.example", role: "Agent", initials: "JW", color: "#475569", online: false, team: "Billing" },
 ];
 
 const palette = ["#2563eb", "#0f766e", "#b45309", "#0369a1", "#be123c", "#475569", "#15803d", "#0e7490"];
@@ -254,7 +254,7 @@ export const tickets: Ticket[] = seeds.map((s, i) => {
 });
 
 export const cannedResponses = [
-  { id: "cr1", title: "Greeting", body: "Hi there! Thanks for reaching out to Acme Store support. How can I help you today?" },
+  { id: "cr1", title: "Greeting", body: "Hi there! Thanks for reaching out to Sample Store support. How can I help you today?" },
   { id: "cr2", title: "Order status", body: "Thanks for checking in! I've looked up your order and it's currently in transit. I'll share the latest tracking link below." },
   { id: "cr3", title: "Return instructions", body: "You can start a return within 30 days of delivery. I've emailed you a prepaid return label — once we receive the item, refunds take 5–10 business days." },
   { id: "cr4", title: "Refund delay", body: "I'm sorry for the wait. Refunds can take up to 10 business days to appear depending on your bank. I've asked our payments team to confirm the status." },
@@ -349,8 +349,8 @@ export const businessHours = [
 ];
 
 export const channels = [
-  { id: "ch1", name: "Website chat widget", detail: "acmestore.com · 3 pages excluded", status: "Connected", kind: "chat" as Channel },
-  { id: "ch2", name: "Email", detail: "support@acmestore.com", status: "Connected", kind: "email" as Channel },
+  { id: "ch1", name: "Website chat widget", detail: "samplestore.example · 3 pages excluded", status: "Connected", kind: "chat" as Channel },
+  { id: "ch2", name: "Email", detail: "support@samplestore.example", status: "Connected", kind: "email" as Channel },
   { id: "ch3", name: "WhatsApp Business", detail: "+1 (415) 555-0100", status: "Connected", kind: "whatsapp" as Channel },
-  { id: "ch4", name: "Instagram Direct", detail: "@acmestore", status: "Needs attention", kind: "instagram" as Channel },
+  { id: "ch4", name: "Instagram Direct", detail: "@samplestore", status: "Needs attention", kind: "instagram" as Channel },
 ];

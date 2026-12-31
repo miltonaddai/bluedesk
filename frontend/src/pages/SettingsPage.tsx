@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Clock, Globe, Mail, MoreHorizontal, Plus, ShieldCheck, Users } from "lucide-react";
+import { Clock, Globe, Mail, Plus, ShieldCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Avatar, ChannelIcon, PageHeader, selectCls } from "@/components/bits";
-import { agents, businessHours, channels, slaPolicies } from "@/lib/seedData";
+import { TeamPanel } from "@/components/TeamPanel";
+import { ChannelIcon, PageHeader, selectCls } from "@/components/bits";
+import { businessHours } from "@/lib/seedData";
+import { useWorkspaceData } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 
 type Tab = "team" | "channels" | "sla" | "hours";
@@ -17,10 +19,10 @@ const TABS: Array<{ id: Tab; label: string; icon: typeof Users }> = [
 ];
 
 export function SettingsPage() {
+  const { channels, slaPolicies } = useWorkspaceData();
   const [tab, setTab] = useState<Tab>("team");
   const [sla, setSla] = useState(slaPolicies);
   const [hours, setHours] = useState(businessHours);
-  const [invited, setInvited] = useState(false);
 
   return (
     <div className="flex flex-col gap-5">
@@ -44,35 +46,7 @@ export function SettingsPage() {
         <div className="min-w-0">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }} className="overflow-hidden panel">
-              {tab === "team" && (
-                <>
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-4">
-                    <div>
-                      <div className="text-sm font-semibold">Team members</div>
-                      <div className="text-[12px] text-muted-foreground">{agents.length} members · 5 seats included</div>
-                    </div>
-                    <Button size="sm" onClick={() => { setInvited(true); setTimeout(() => setInvited(false), 1800); }}>
-                      <Plus data-icon="inline-start" /> {invited ? "Invite sent" : "Invite member"}
-                    </Button>
-                  </div>
-                  {agents.map((a) => (
-                    <div key={a.id} className="flex items-center gap-3 border-b border-border px-4 py-3 last:border-0">
-                      <Avatar name={a.name} color={a.color} size={34} online={a.online} />
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-[13px] font-medium">{a.name}</div>
-                        <div className="truncate text-[12px] text-muted-foreground">{a.email}</div>
-                      </div>
-                      <span className="hidden text-[12px] text-muted-foreground sm:inline">{a.team}</span>
-                      <select defaultValue={a.role} className={cn(selectCls, "h-8 text-[12.5px]")} aria-label={`Role for ${a.name}`}>
-                        <option>Admin</option>
-                        <option>Supervisor</option>
-                        <option>Agent</option>
-                      </select>
-                      <Button size="icon-sm" variant="ghost" aria-label="More"><MoreHorizontal /></Button>
-                    </div>
-                  ))}
-                </>
-              )}
+              {tab === "team" && <TeamPanel />}
 
               {tab === "channels" && (
                 <>

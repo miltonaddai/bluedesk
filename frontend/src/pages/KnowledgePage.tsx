@@ -5,13 +5,14 @@ import { ArrowLeft, Bold, Box, CreditCard, Eye, Heading2, Italic, Link2, List, P
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { PageHeader, selectCls } from "@/components/bits";
-import { articles as seedArticles, kbCategories, type Article } from "@/lib/seedData";
+import { kbCategories, type Article } from "@/lib/seedData";
+import { useWorkspaceData } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 
 const catIcons: Record<string, LucideIcon> = { truck: Truck, rotate: RotateCcw, card: CreditCard, user: User, box: Box, sparkles: Sparkles };
 
 export function KnowledgePage() {
-  const [articles] = useState<Article[]>(seedArticles);
+  const { articles } = useWorkspaceData();
   const [category, setCategory] = useState<string>("all");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"all" | Article["status"]>("all");
@@ -117,7 +118,7 @@ export function KnowledgePage() {
             </motion.div>
           ))}
         </AnimatePresence>
-        {rows.length === 0 && <div className="p-10 text-center text-sm text-muted-foreground">No articles found.</div>}
+        {rows.length === 0 && <div className="p-10 text-center text-sm text-muted-foreground">{articles.length ? "No articles found." : "No articles yet."}</div>}
       </div>
     </div>
   );
@@ -126,7 +127,8 @@ export function KnowledgePage() {
 export function ArticleEditorPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const existing = seedArticles.find((a) => a.id === id);
+  const { articles } = useWorkspaceData();
+  const existing = articles.find((a) => a.id === id);
   const isNew = id === "new" || !existing;
   const [title, setTitle] = useState(existing?.title ?? "");
   const [category, setCategory] = useState(existing?.category ?? kbCategories[0].name);

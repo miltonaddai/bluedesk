@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ChevronRight, HelpCircle, Home, MessageCircle, MessagesSquare, Search, Send, X, CheckCircle2, Paperclip } from "lucide-react";
-import { articles, kbCategories } from "@/lib/seedData";
+import { kbCategories } from "@/lib/seedData";
+import { useWorkspaceData } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 
 export type LauncherIcon = "chat" | "message" | "help";
@@ -51,11 +52,12 @@ interface ChatMsg {
 
 export function CustomerWidget({ config, open, onClose, className }: { config: WidgetConfig; open: boolean; onClose: () => void; className?: string }) {
   const reduce = useReducedMotion();
+  const { agents, articles, workspace } = useWorkspaceData();
   const [view, setView] = useState<View>("home");
   const [query, setQuery] = useState("");
   const [articleId, setArticleId] = useState<string | null>(null);
   const [chat, setChat] = useState<ChatMsg[]>([
-    { id: 1, from: "agent", text: "Hi! I'm Maya Fake Chen from Acme Store support. What can I help you with?" },
+    { id: 1, from: "agent", text: `Hi! I'm ${agents[0].name} from ${workspace.name} support. What can I help you with?` },
   ]);
   const [draft, setDraft] = useState("");
   const [sent, setSent] = useState(false);
@@ -64,7 +66,7 @@ export function CustomerWidget({ config, open, onClose, className }: { config: W
     const q = query.trim().toLowerCase();
     const pub = articles.filter((a) => a.status === "Published");
     return q ? pub.filter((a) => a.title.toLowerCase().includes(q) || a.category.toLowerCase().includes(q)) : pub.slice(0, 4);
-  }, [query]);
+  }, [query, articles]);
 
   const article = articles.find((a) => a.id === articleId);
 
@@ -103,9 +105,9 @@ export function CustomerWidget({ config, open, onClose, className }: { config: W
                 </button>
               )}
               <div className="flex -space-x-2">
-                {["#ffffff", "#e0f2fe", "#dbeafe"].map((bg, i) => (
-                  <span key={bg} className="flex size-7 items-center justify-center rounded-full border-2 text-[10px] font-semibold" style={{ background: bg, borderColor: config.color, color: config.color }}>
-                    {["MC", "DO", "PN"][i]}
+                {agents.slice(0, 3).map((a, i) => (
+                  <span key={a.id} className="flex size-7 items-center justify-center rounded-full border-2 text-[10px] font-semibold" style={{ background: ["#ffffff", "#e0f2fe", "#dbeafe"][i], borderColor: config.color, color: config.color }}>
+                    {a.initials}
                   </span>
                 ))}
               </div>
@@ -157,7 +159,7 @@ export function CustomerWidget({ config, open, onClose, className }: { config: W
                       </span>
                       <ChevronRight className="size-4 text-muted-foreground" />
                     </button>
-                    {config.showArticles && (
+                    {config.showArticles && articles.length > 0 && (
                       <div className="rounded-xl border border-border bg-card shadow-xs">
                         <div className="border-b border-border p-2">
                           <label className="relative block">
@@ -184,7 +186,7 @@ export function CustomerWidget({ config, open, onClose, className }: { config: W
                         </div>
                       </div>
                     )}
-                    {config.showArticles && !query && (
+                    {config.showArticles && articles.length > 0 && !query && (
                       <div className="flex flex-wrap gap-1.5">
                         {kbCategories.slice(0, 4).map((c) => (
                           <button key={c.id} type="button" onClick={() => setQuery(c.name.split(" ")[0])} className="rounded-full border border-border bg-card px-2.5 py-1 text-[11.5px] text-muted-foreground transition-colors hover:text-foreground">

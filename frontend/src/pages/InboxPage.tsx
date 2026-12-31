@@ -27,7 +27,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AgentAvatar, ChannelIcon, CustomerAvatar, PriorityTag, SlaTimer, StatusBadge, Tag, channelMeta, selectCls } from "@/components/bits";
-import { agents, cannedResponses, customers, orders, type Channel, type Priority, type Status, type Ticket } from "@/lib/seedData";
+import { type Channel, type Priority, type Status, type Ticket } from "@/lib/seedData";
+import { useWorkspaceData } from "@/lib/workspace";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -103,6 +104,7 @@ function ViewsList({ view, setView, counts }: { view: ViewKey; setView: (v: View
 
 export function InboxPage() {
   const { tickets, me, updateTicket } = useStore();
+  const { customers } = useWorkspaceData();
   const reduce = useReducedMotion();
   const [view, setView] = useState<ViewKey>("all");
   const [query, setQuery] = useState("");
@@ -130,7 +132,7 @@ export function InboxPage() {
     if (sort === "sla") return [...filtered].sort((a, b) => (a.slaMinutes ?? 1e9) - (b.slaMinutes ?? 1e9));
     if (sort === "priority") return [...filtered].sort((a, b) => prioRank[a.priority] - prioRank[b.priority]);
     return filtered;
-  }, [tickets, view, me, query, sort]);
+  }, [tickets, customers, view, me, query, sort]);
 
   const selected = tickets.find((t) => t.id === selectedId) ?? null;
   const viewLabel = VIEWS.find((v) => v.key === view)?.label ?? "All tickets";
@@ -250,7 +252,12 @@ export function InboxPage() {
               );
             })}
           </AnimatePresence>
-          {list.length === 0 && <div className="p-8 text-center text-sm text-muted-foreground">No tickets in this view.</div>}
+          {list.length === 0 && (
+            <div className="p-8 text-center text-sm text-muted-foreground">
+              No tickets in this view.
+              {tickets.length === 0 && <Link to="/app/widget" className="mt-3 block font-semibold text-primary hover:underline lg:hidden">Set up your widget</Link>}
+            </div>
+          )}
         </div>
       </section>
 
@@ -259,7 +266,20 @@ export function InboxPage() {
         {selected ? (
           <Conversation key={selected.id} ticket={selected} onBack={() => setMobileThread(false)} onToggleDetails={() => setDetailsOpen((o) => !o)} detailsOpen={detailsOpen} />
         ) : (
-          <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">Select a ticket</div>
+          <div className="flex flex-1 items-center justify-center p-8">
+            {tickets.length > 0 ? (
+              <span className="text-sm text-muted-foreground">Select a ticket</span>
+            ) : (
+              <div className="max-w-sm text-center">
+                <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-accent text-primary"><Inbox className="size-6" /></span>
+                <h2 className="mt-5 text-[22px] font-extrabold tracking-tight">Your inbox is ready</h2>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">Conversations from your customers will show up here. Start by setting up the widget for your website.</p>
+                <Button size="lg" className="mt-6" asChild>
+                  <Link to="/app/widget">Set up your widget</Link>
+                </Button>
+              </div>
+            )}
+          </div>
         )}
       </section>
 
@@ -305,6 +325,7 @@ export function InboxPage() {
 
 function Conversation({ ticket, onBack, onToggleDetails, detailsOpen }: { ticket: Ticket; onBack: () => void; onToggleDetails: () => void; detailsOpen: boolean }) {
   const { updateTicket, addMessage } = useStore();
+  const { agents, cannedResponses, customers } = useWorkspaceData();
   const reduce = useReducedMotion();
   const customer = customers.find((c) => c.id === ticket.customerId)!;
   const [mode, setMode] = useState<"reply" | "note">("reply");
@@ -560,6 +581,7 @@ function Conversation({ ticket, onBack, onToggleDetails, detailsOpen }: { ticket
 
 export function CustomerDetails({ ticket, onClose }: { ticket: Ticket; onClose?: () => void }) {
   const { tickets } = useStore();
+  const { customers, orders } = useWorkspaceData();
   const c = customers.find((x) => x.id === ticket.customerId)!;
   const past = tickets.filter((t) => t.customerId === c.id && t.id !== ticket.id);
   const ords = orders[c.id] ?? [];

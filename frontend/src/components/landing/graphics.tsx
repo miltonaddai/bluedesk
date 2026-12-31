@@ -57,7 +57,7 @@ export function WidgetGraphic() {
         <br />
         <span className="pl-4 text-sky-300">src</span>=<span className="break-all">"cdn.bluedesk.app/widget.js"</span>
         <br />
-        <span className="pl-4 text-sky-300">data-workspace</span>="acme"
+        <span className="pl-4 text-sky-300">data-workspace</span>="sample-store"
         <span className="text-blue-300/70">&gt;&lt;/script&gt;</span>
       </div>
       <Fall i={3} distance={40} className="relative -mt-3 ml-auto w-[78%] max-w-[320px]">

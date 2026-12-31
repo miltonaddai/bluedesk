@@ -4,7 +4,8 @@ import { motion } from "motion/react";
 import { ArrowLeft, Building2, Mail, MapPin, MessageSquare, Phone, Plus, Search, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AgentAvatar, ChannelIcon, CustomerAvatar, PageHeader, PriorityTag, StatusBadge, Tag, selectCls } from "@/components/bits";
-import { customers, orders, type Customer } from "@/lib/seedData";
+import { type Customer } from "@/lib/seedData";
+import { useWorkspaceData } from "@/lib/workspace";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,7 @@ const planCls: Record<Customer["plan"], string> = {
 };
 
 export function CustomersPage() {
+  const { customers } = useWorkspaceData();
   const { tickets } = useStore();
   const [query, setQuery] = useState("");
   const [plan, setPlan] = useState<"all" | Customer["plan"]>("all");
@@ -23,7 +25,7 @@ export function CustomersPage() {
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
     return customers.filter((c) => (plan === "all" || c.plan === plan) && (!q || c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q) || c.company.toLowerCase().includes(q)));
-  }, [query, plan]);
+  }, [customers, query, plan]);
 
   const ticketCount = (id: string) => tickets.filter((t) => t.customerId === id).length;
 
@@ -31,7 +33,7 @@ export function CustomersPage() {
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Customers"
-        description={`${customers.length} contacts · synced from your store and support channels`}
+        description={customers.length ? `${customers.length} contacts · synced from your store and support channels` : "People who contact you will be listed here"}
         actions={
           <Button size="sm">
             <UserPlus data-icon="inline-start" /> Add customer
@@ -123,12 +125,14 @@ export function CustomersPage() {
             </Link>
           ))}
         </div>
+        {rows.length === 0 && <div className="p-10 text-center text-sm text-muted-foreground">{customers.length ? "No customers match these filters." : "No customers yet."}</div>}
       </div>
     </div>
   );
 }
 
 export function CustomerProfilePage() {
+  const { customers, orders } = useWorkspaceData();
   const { id } = useParams();
   const { tickets } = useStore();
   const c = customers.find((x) => x.id === id);

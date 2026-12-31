@@ -28,7 +28,7 @@ export function DemoStorePage() {
           <Link to="/" className="hidden items-center gap-1 text-[12.5px] text-slate-500 hover:text-slate-900 sm:flex dark:hover:text-white">
             <ArrowLeft className="size-3.5" /> Bluedesk
           </Link>
-          <span className="text-lg font-bold tracking-[0.08em] sm:mx-auto">ACME STORE</span>
+          <span className="text-lg font-bold tracking-[0.08em] sm:mx-auto">SAMPLE STORE</span>
           <nav className="hidden items-center gap-5 text-[13.5px] text-slate-600 md:flex dark:text-slate-300">
             <span>Shop</span><span>Collections</span><span>Sale</span><span>About</span>
           </nav>

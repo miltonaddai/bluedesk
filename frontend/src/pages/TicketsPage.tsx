@@ -4,7 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowDown, ArrowUp, ArrowUpDown, CheckCircle2, Download, Plus, Search, Trash2, UserPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AgentAvatar, ChannelIcon, CustomerAvatar, PageHeader, PriorityTag, SlaTimer, StatusBadge, Tag, channelMeta, selectCls } from "@/components/bits";
-import { agents, customers, type Channel, type Priority, type Status, type Ticket } from "@/lib/seedData";
+import { type Channel, type Priority, type Status, type Ticket } from "@/lib/seedData";
+import { useWorkspaceData } from "@/lib/workspace";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,7 @@ function updatedMinutes(u: string) {
 
 export function TicketsPage() {
   const { tickets, bulkUpdate } = useStore();
+  const { agents, customers } = useWorkspaceData();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"all" | Status>("all");
@@ -65,7 +67,7 @@ export function TicketsPage() {
           return (updatedMinutes(a.updated) - updatedMinutes(b.updated)) * dir;
       }
     });
-  }, [tickets, query, status, priority, channel, assignee, sort]);
+  }, [tickets, customers, query, status, priority, channel, assignee, sort]);
 
   const allChecked = rows.length > 0 && rows.every((r) => selected.has(r.id));
 
@@ -249,13 +251,14 @@ export function TicketsPage() {
             })}
           </AnimatePresence>
         </div>
-        {rows.length === 0 && <div className="p-10 text-center text-sm text-muted-foreground">No tickets match these filters.</div>}
+        {rows.length === 0 && <div className="p-10 text-center text-sm text-muted-foreground">{tickets.length ? "No tickets match these filters." : "No tickets yet."}</div>}
       </div>
     </div>
   );
 }
 
 function TicketRow({ t, checked, onToggle, onOpen }: { t: Ticket; checked: boolean; onToggle: () => void; onOpen: () => void }) {
+  const { agents, customers } = useWorkspaceData();
   const c = customers.find((x) => x.id === t.customerId)!;
   const a = agents.find((x) => x.id === t.assigneeId);
   return (

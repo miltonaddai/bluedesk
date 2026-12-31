@@ -1,14 +1,8 @@
 import type { ReactNode } from "react";
 import { Camera, Mail, MessageCircle, MessagesSquare, Clock, AlertTriangle } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { agents, customers, type Channel, type Priority, type Status } from "@/lib/seedData";
-
-export function initialsOf(name: string) {
-  // First and last name only, so middle names don't change the initials
-  const parts = name.split(/\s+/).filter(Boolean);
-  const ends = parts.length > 1 ? [parts[0], parts[parts.length - 1]] : parts;
-  return ends.map((p) => p[0]).join("").toUpperCase();
-}
+import { cn, initialsOf } from "@/lib/utils";
+import { type Channel, type Priority, type Status } from "@/lib/seedData";
+import { useWorkspaceData } from "@/lib/workspace";
 
 export function Avatar({ name, color, size = 32, className, online }: { name: string; color?: string; size?: number; className?: string; online?: boolean }) {
   return (
@@ -28,11 +22,13 @@ export function Avatar({ name, color, size = 32, className, online }: { name: st
 }
 
 export function CustomerAvatar({ id, size = 32, className }: { id: string; size?: number; className?: string }) {
+  const { customers } = useWorkspaceData();
   const c = customers.find((x) => x.id === id);
   return <Avatar name={c?.name ?? "?"} color={c?.color} size={size} className={className} />;
 }
 
 export function AgentAvatar({ id, size = 24, className }: { id: string | null; size?: number; className?: string }) {
+  const { agents } = useWorkspaceData();
   const a = agents.find((x) => x.id === id);
   if (!a) {
     return (

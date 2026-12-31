@@ -1,16 +1,20 @@
 import { useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   BarChart3,
   Bell,
   BookOpen,
+  Check,
   ChevronDown,
+  ChevronsUpDown,
   ExternalLink,
   Inbox,
+  LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Plus,
   MessageSquareCode,
   Moon,
   Search,
@@ -21,10 +25,14 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { useAccount } from "@/lib/account";
+import { messageOf } from "@/lib/api";
 import { useStore } from "@/lib/store";
-import { cn } from "@/lib/utils";
+import { useTheme } from "@/lib/theme";
+import { useWorkspaceData, useWorkspaces } from "@/lib/workspace";
+import { cn, initialsOf } from "@/lib/utils";
 import { Avatar, Logo } from "@/components/bits";
-import { agents } from "@/lib/seedData";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const NAV = [
   { to: "/app/inbox", label: "Inbox", icon: Inbox },
@@ -71,40 +79,92 @@ function NavItems({ onNavigate, collapsed = false }: { onNavigate?: () => void; 
 }
 
 function WorkspaceSwitcher({ collapsed = false }: { collapsed?: boolean }) {
+  const { workspace } = useWorkspaceData();
+  const { workspaces, select } = useWorkspaces();
+  const navigate = useNavigate();
   return (
-    <button type="button" aria-label="Switch workspace" className={cn("flex w-full items-center gap-3 rounded-xl bg-sidebar-raised text-left text-white transition-colors hover:brightness-110", collapsed ? "justify-center p-1.5" : "p-2.5")}>
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-[12px] font-extrabold text-[#0c1a3a]">AS</span>
-      {!collapsed && (
-        <>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13.5px] font-bold">Acme Store</span>
-            <span className="block truncate text-[12px] text-sidebar-text">Workspace</span>
-          </span>
-          <ChevronDown className="size-4 text-sidebar-text" />
-        </>
-      )}
-    </button>
+    <DropdownMenu>
+      <DropdownMenuTrigger aria-label="Switch workspace" className={cn("flex w-full items-center gap-3 rounded-xl bg-sidebar-raised text-left text-white outline-none transition-[filter] hover:brightness-110 focus-visible:ring-2 focus-visible:ring-white/60", collapsed ? "justify-center p-1.5" : "p-2.5")}>
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-[12px] font-extrabold text-[#0c1a3a]">{initialsOf(workspace.name)}</span>
+        {!collapsed && (
+          <>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[13.5px] font-bold">{workspace.name}</span>
+              <span className="block truncate text-[12px] text-sidebar-text">{workspace.isSample ? "Sample workspace" : "Workspace"}</span>
+            </span>
+            <ChevronDown className="size-4 shrink-0 text-sidebar-text" />
+          </>
+        )}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-64 rounded-xl p-1.5">
+        {workspaces.map((w) => (
+          <DropdownMenuItem
+            key={w.id}
+            className="gap-2.5 rounded-lg px-2 py-2"
+            onSelect={() => {
+              if (w.id === workspace.id) return;
+              select(w.id);
+              navigate("/app/inbox");
+            }}
+          >
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-[11px] font-bold text-white!">{initialsOf(w.name)}</span>
+            <span className="min-w-0 flex-1 truncate font-semibold">{w.name}</span>
+            {w.id === workspace.id && <Check className="text-primary" />}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem className="gap-2.5 rounded-lg px-2 py-2 font-semibold" onSelect={() => navigate("/onboarding")}>
+          <span className="flex size-7 items-center justify-center rounded-md bg-muted"><Plus /></span>
+          Create workspace
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
 function Profile({ collapsed = false }: { collapsed?: boolean }) {
-  const me = agents[0];
+  const { user, signOut } = useAccount();
+  const { workspace, agents } = useWorkspaceData();
+  const [error, setError] = useState<string | null>(null);
+  if (!user) return null;
   return (
-    <div className={cn("flex items-center gap-3 border-t border-sidebar-line p-4", collapsed && "justify-center")}>
-      <Avatar name={me.name} color={me.color} size={34} online={me.online} className="[&>span:last-child]:border-sidebar-bg" />
-      {!collapsed && (
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-[13.5px] font-bold text-white">{me.name}</div>
-          <div className="truncate text-[12px] text-sidebar-text">{me.role}</div>
-        </div>
-      )}
+    <div className="border-t border-sidebar-line p-2">
+      {error && <p role="alert" className="px-2 pb-2 pt-1 text-[12px] font-medium text-red-300">{error}</p>}
+      <DropdownMenu>
+        <DropdownMenuTrigger aria-label="Account menu" className={cn("flex w-full items-center gap-3 rounded-xl p-2 text-left outline-none transition-colors hover:bg-sidebar-raised/60 focus-visible:ring-2 focus-visible:ring-white/60", collapsed && "justify-center")}>
+          <Avatar name={user.name} color={agents.find((a) => a.id === user.id)?.color} size={34} />
+          {!collapsed && (
+            <>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13.5px] font-bold text-white">{user.name}</span>
+                <span className="block truncate text-[12px] text-sidebar-text">{workspace.role ?? "Viewing sample"}</span>
+              </span>
+              <ChevronsUpDown className="size-4 shrink-0 text-sidebar-text" />
+            </>
+          )}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent side="top" className="w-60 rounded-xl p-1.5">
+          <div className="truncate px-2 py-1.5 text-[13px] text-muted-foreground">{user.email}</div>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            className="gap-2.5 rounded-lg px-2 py-2 font-semibold"
+            onSelect={() => {
+              setError(null);
+              signOut().catch((e) => setError(messageOf(e)));
+            }}
+          >
+            <LogOut /> Sign out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }
 
 export function AppLayout() {
   const [drawer, setDrawer] = useState(false);
-  const { theme, toggleTheme } = useStore();
+  const { theme, toggleTheme } = useTheme();
+  const { workspace } = useWorkspaceData();
   const location = useLocation();
   const reduce = useReducedMotion();
   const [collapsed, setCollapsed] = useState(() => {
@@ -197,7 +257,7 @@ export function AppLayout() {
           <div className="ml-auto flex items-center gap-2">
             <button type="button" aria-label="Notifications" className="relative flex size-10 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
               <Bell className="size-4" />
-              <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-primary ring-2 ring-card" />
+              {workspace.isSample && <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-primary ring-2 ring-card" />}
             </button>
             <motion.button
               type="button"

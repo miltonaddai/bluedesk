@@ -2,7 +2,7 @@ import { useState, type RefObject } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { ArrowRight, Menu, MessagesSquare, Moon, Sun, X } from "lucide-react";
-import { useStore } from "@/lib/store";
+import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -12,7 +12,7 @@ const LINKS = [
 
 /** Sits transparently on the hero, then becomes a floating glass bar once the page scrolls. */
 export function Navbar({ scroller }: { scroller: RefObject<HTMLDivElement | null> }) {
-  const { theme, toggleTheme } = useStore();
+  const { theme, toggleTheme } = useTheme();
   const { scrollY } = useScroll({ container: scroller });
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -62,14 +62,15 @@ export function Navbar({ scroller }: { scroller: RefObject<HTMLDivElement | null
             >
               {theme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
             </button>
+            <Link to="/login" className={cn("hidden h-11 items-center rounded-full px-4 text-[14px] font-bold transition-colors sm:flex", solid ? "hover:bg-muted" : "hover:bg-white/15")}>Sign in</Link>
             <Link
-              to="/app/inbox"
+              to="/signup"
               className={cn(
                 "group hidden h-11 items-center gap-2 rounded-full px-5 text-[14px] font-bold transition-colors sm:flex",
                 solid ? "bg-primary text-white hover:bg-brand-700 dark:hover:bg-primary/85" : "bg-white text-[#1b49d6] hover:bg-blue-50",
               )}
             >
-              Open dashboard <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              Get started <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
             <button type="button" onClick={() => setMenu((m) => !m)} aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} className="flex size-10 items-center justify-center rounded-full md:hidden">
               {menu ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -87,8 +88,9 @@ export function Navbar({ scroller }: { scroller: RefObject<HTMLDivElement | null
                   </a>
                 ))}
                 <Link to="/demo" className="rounded-xl px-3 py-3 hover:bg-muted">Widget demo</Link>
-                <Link to="/app/inbox" className="mt-1 flex h-12 items-center justify-center gap-2 rounded-xl bg-primary text-[15px] text-white">
-                  Open dashboard <ArrowRight className="size-4" />
+                <Link to="/login" className="rounded-xl px-3 py-3 hover:bg-muted">Sign in</Link>
+                <Link to="/signup" className="mt-1 flex h-12 items-center justify-center gap-2 rounded-xl bg-primary text-[15px] text-white">
+                  Get started <ArrowRight className="size-4" />
                 </Link>
               </div>
             </motion.nav>

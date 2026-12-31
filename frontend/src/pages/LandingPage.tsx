@@ -118,8 +118,8 @@ export function LandingPage() {
               </p>
             </Fall>
             <Fall i={2} distance={40} className="mt-9 flex flex-wrap gap-3">
-              <Link to="/app/inbox" className="group flex h-14 items-center gap-2 rounded-full bg-white px-7 text-[16px] font-bold text-[#1b49d6] transition-colors hover:bg-blue-50">
-                Open dashboard <ArrowRight className="size-[18px] transition-transform group-hover:translate-x-0.5" />
+              <Link to="/signup" className="group flex h-14 items-center gap-2 rounded-full bg-white px-7 text-[16px] font-bold text-[#1b49d6] transition-colors hover:bg-blue-50">
+                Get started <ArrowRight className="size-[18px] transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link to="/demo" className="flex h-14 items-center rounded-full bg-hero-raised px-7 text-[16px] font-bold text-white transition-colors hover:bg-white/25">Try the widget</Link>
             </Fall>
@@ -190,9 +190,9 @@ export function LandingPage() {
         <div className={cn("grid grid-cols-1 items-center gap-12 overflow-hidden rounded-[28px] bg-hero py-16 text-white sm:rounded-[32px] lg:grid-cols-[7fr_5fr] lg:py-24", GUTTER)}>
           <Fall>
             <h2 className={H2}>Give every customer a fast, friendly answer</h2>
-            <p className="mt-6 max-w-[50ch] text-[18px] leading-relaxed text-white/85">Open the Bluedesk dashboard to explore the inbox, widget builder and reports.</p>
-            <Link to="/app/inbox" className="group mt-9 inline-flex h-14 items-center gap-2 rounded-full bg-white px-7 text-[16px] font-bold text-[#1b49d6] transition-colors hover:bg-blue-50">
-              Open dashboard <ArrowRight className="size-[18px] transition-transform group-hover:translate-x-0.5" />
+            <p className="mt-6 max-w-[50ch] text-[18px] leading-relaxed text-white/85">Create your workspace, invite your team and set up the widget for your website.</p>
+            <Link to="/signup" className="group mt-9 inline-flex h-14 items-center gap-2 rounded-full bg-white px-7 text-[16px] font-bold text-[#1b49d6] transition-colors hover:bg-blue-50">
+              Get started <ArrowRight className="size-[18px] transition-transform group-hover:translate-x-0.5" />
             </Link>
           </Fall>
           <div className="flex lg:justify-end"><ResolvedGraphic /></div>
@@ -204,7 +204,7 @@ export function LandingPage() {
         <span>© 2026 Bluedesk</span>
         <div className="flex gap-6 font-semibold">
           <Link to="/demo" className="hover:text-foreground">Widget demo</Link>
-          <Link to="/app/inbox" className="hover:text-foreground">Dashboard</Link>
+          <Link to="/login" className="hover:text-foreground">Sign in</Link>
         </div>
       </footer>
     </div>

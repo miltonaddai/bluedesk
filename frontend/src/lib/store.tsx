@@ -1,11 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { ME, tickets as seedTickets, type Message, type Priority, type Status, type Ticket } from "./seedData";
-
-type Theme = "light" | "dark";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import type { Message, Priority, Status, Ticket } from "./seedData";
+import { useAccount } from "./account";
+import { useWorkspaceData } from "./workspace";
 
 interface StoreValue {
-  theme: Theme;
-  toggleTheme: () => void;
   tickets: Ticket[];
   updateTicket: (id: string, patch: Partial<Pick<Ticket, "status" | "priority" | "assigneeId" | "unread" | "tags">>) => void;
   bulkUpdate: (ids: string[], patch: Partial<Pick<Ticket, "status" | "priority" | "assigneeId">>) => void;
@@ -15,26 +13,12 @@ interface StoreValue {
 
 const StoreContext = createContext<StoreValue | null>(null);
 
+/** Working copy of the active workspace's tickets. */
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    try {
-      return localStorage.getItem("bd-theme") === "dark" ? "dark" : "light";
-    } catch {
-      return "light";
-    }
-  });
-  const [tickets, setTickets] = useState<Ticket[]>(() => seedTickets.map((t) => ({ ...t, messages: [...t.messages] })));
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    try {
-      localStorage.setItem("bd-theme", theme);
-    } catch {
-      /* ignore */
-    }
-  }, [theme]);
-
-  const toggleTheme = useCallback(() => setTheme((t) => (t === "dark" ? "light" : "dark")), []);
+  const { agents, tickets: initialTickets } = useWorkspaceData();
+  const authorName = useAccount().user?.name ?? agents[0].name;
+  const me = agents[0].id;
+  const [tickets, setTickets] = useState<Ticket[]>(() => initialTickets.map((t) => ({ ...t, messages: [...t.messages] })));
 
   const updateTicket = useCallback<StoreValue["updateTicket"]>((id, patch) => {
     setTickets((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
@@ -55,17 +39,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               updated: "now",
               messages: [
                 ...t.messages,
-                { id: `m-${Date.now()}`, kind, author: kind === "customer" ? t.messages[0]?.author ?? "Customer" : "Maya Fake Chen", body, time: "Just now", attachments },
+                { id: `m-${Date.now()}`, kind, author: kind === "customer" ? t.messages[0]?.author ?? "Customer" : authorName, body, time: "Just now", attachments },
               ],
             }
           : t,
       ),
     );
-  }, []);
+  }, [authorName]);
 
   const value = useMemo(
-    () => ({ theme, toggleTheme, tickets, updateTicket, bulkUpdate, addMessage, me: ME }),
-    [theme, toggleTheme, tickets, updateTicket, bulkUpdate, addMessage],
+    () => ({ tickets, updateTicket, bulkUpdate, addMessage, me }),
+    [tickets, updateTicket, bulkUpdate, addMessage, me],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

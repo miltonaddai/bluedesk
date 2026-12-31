@@ -7,8 +7,8 @@ import { Switch } from "@/components/ui/switch";
 import { PageHeader } from "@/components/bits";
 import { CustomerWidget, WidgetLauncher, brandPresets, defaultWidgetConfig, type LauncherIcon, type WidgetConfig } from "@/components/CustomerWidget";
 import { cn } from "@/lib/utils";
+import { useWorkspaceData } from "@/lib/workspace";
 
-const SNIPPET = '<script src="https://cdn.bluedesk.app/widget.js" data-workspace="acme"></script>';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -20,6 +20,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export function WidgetBuilderPage() {
+  const { workspace } = useWorkspaceData();
+  const snippet = `<script src="https://cdn.bluedesk.app/widget.js" data-workspace="${workspace.slug}"></script>`;
   const [config, setConfig] = useState<WidgetConfig>(defaultWidgetConfig);
   const [open, setOpen] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -27,7 +29,7 @@ export function WidgetBuilderPage() {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(SNIPPET);
+      await navigator.clipboard.writeText(snippet);
     } catch {
       /* clipboard may be unavailable */
     }
@@ -151,7 +153,7 @@ export function WidgetBuilderPage() {
           <Section title="Install on your website">
             <p className="mb-2 text-[12.5px] text-muted-foreground">Paste this snippet before the closing <code className="font-mono">&lt;/body&gt;</code> tag on every page.</p>
             <div className="flex items-start gap-2 rounded-lg border border-border bg-slate-950 p-3 text-slate-100">
-              <code className="font-mono min-w-0 flex-1 break-all text-[12px] leading-relaxed">{SNIPPET}</code>
+              <code className="font-mono min-w-0 flex-1 break-all text-[12px] leading-relaxed">{snippet}</code>
               <button type="button" onClick={copy} aria-label="Copy snippet" className="flex size-7 shrink-0 items-center justify-center rounded-md bg-white/10 transition-colors hover:bg-white/20">
                 {copied ? <Check className="size-3.5 text-green-400" /> : <Copy className="size-3.5" />}
               </button>
@@ -169,13 +171,13 @@ export function WidgetBuilderPage() {
                 <span className="size-2.5 rounded-full bg-amber-400" />
                 <span className="size-2.5 rounded-full bg-green-400" />
               </span>
-              <span className="num mx-auto rounded-md bg-muted px-3 py-0.5 text-[11px] text-muted-foreground">acmestore.com</span>
+              <span className="num mx-auto rounded-md bg-muted px-3 py-0.5 text-[11px] text-muted-foreground">{workspace.website ?? "yourstore.com"}</span>
               <span className="text-[11px] text-muted-foreground">Live preview</span>
             </div>
             <div className="relative h-[680px] overflow-hidden bg-slate-50 dark:bg-slate-900">
               {/* Site preview behind the widget */}
               <div className="flex items-center justify-between border-b border-border bg-white px-5 py-3 dark:bg-slate-950">
-                <span className="text-sm font-bold tracking-tight text-slate-900 dark:text-white">ACME STORE</span>
+                <span className="text-sm font-bold tracking-tight uppercase text-slate-900 dark:text-white">{workspace.name}</span>
                 <span className="hidden gap-4 text-[12px] text-slate-500 sm:flex"><span>Shop</span><span>Collections</span><span>About</span></span>
               </div>
               <div className="grid grid-cols-2 gap-3 p-5 sm:grid-cols-3">

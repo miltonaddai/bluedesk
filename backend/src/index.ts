@@ -1,14 +1,17 @@
-import express from "express";
+import express, { type ErrorRequestHandler } from "express";
+import { auth } from "./auth.js";
+import { invites, workspaces } from "./workspaces.js";
 
 const PORT = Number(process.env.PORT) || 4008;
+// Only this machine can reach the API unless HOST says otherwise.
+const HOST = process.env.HOST ?? "127.0.0.1";
 const app = express();
 app.use(express.json());
-app.use((_req, res, next) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  next();
-});
+app.use("/api/auth", auth);
+app.use("/api/workspaces", workspaces);
+app.use("/api/invites", invites);
 
-// In-memory seed data until persistence is added.
+// Seed data for the Sample Store. Accounts, workspaces and members live in SQLite (see db.ts).
 const agents = [
   { id: "a1", name: "Maya Fake Chen", role: "Admin", team: "Support" },
   { id: "a2", name: "Daniel Fake Okafor", role: "Supervisor", team: "Support" },
@@ -66,9 +69,17 @@ app.get("/api/reports/summary", (_req, res) => {
 });
 
 app.get("/api/widget/config", (_req, res) => {
-  res.json({ workspace: "acme", color: "#2563eb", greeting: "Hi there 👋", position: "right", icon: "chat" });
+  res.json({ workspace: "sample-store", color: "#2563eb", greeting: "Hi there 👋", position: "right", icon: "chat" });
 });
 
-app.listen(PORT, () => {
-  console.log(`Bluedesk API listening on http://localhost:${PORT}`);
+const onError: ErrorRequestHandler = (err, _req, res, _next) => {
+  const status = typeof err?.status === "number" ? err.status : 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({ error: status >= 500 ? "Something went wrong on the server." : "That request could not be read." });
+};
+app.use(onError);
+
+app.listen(PORT, HOST, (err) => {
+  if (err) throw err;
+  console.log(`Bluedesk API listening on http://${HOST}:${PORT}`);
 });

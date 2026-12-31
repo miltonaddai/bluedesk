@@ -3,7 +3,8 @@ import { motion } from "motion/react";
 import { ArrowDownRight, ArrowUpRight, CalendarDays, Download, Smile, Timer, CheckCheck, Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AgentAvatar, PageHeader, selectCls } from "@/components/bits";
-import { agentPerformance, agents, channelBreakdown, reportKpis, responseTrend, volumeSeries } from "@/lib/seedData";
+import { agentPerformance, channelBreakdown, reportKpis, responseTrend, volumeSeries } from "@/lib/seedData";
+import { useWorkspaceData } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 
 const kpis = [
@@ -119,7 +120,20 @@ function TrendChart() {
 }
 
 export function ReportsPage() {
+  const { agents, workspace } = useWorkspaceData();
   const [range, setRange] = useState("7d");
+  if (!workspace.isSample) {
+    return (
+      <div className="flex flex-col gap-5">
+        <PageHeader title="Reports" description="Support performance across all channels" />
+        <div className="panel flex flex-col items-center px-6 py-20 text-center">
+          <span className="flex size-14 items-center justify-center rounded-2xl bg-accent text-primary"><Timer className="size-6" /></span>
+          <h2 className="mt-5 text-[22px] font-extrabold tracking-tight">Nothing to report yet</h2>
+          <p className="mt-2 max-w-md text-[14.5px] leading-relaxed text-muted-foreground">Response times, satisfaction and ticket volume will appear here once your team starts handling conversations.</p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
